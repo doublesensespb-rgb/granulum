@@ -1,0 +1,40 @@
+name: GRAIN FORM 1.1.0 diagnostic only
+on:
+  push:
+    branches: [codex/diagnostic-ui-1.1.0]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify originals
+        run: |
+          test "$(git rev-parse HEAD^)" = ce07fb091a0c5fccc4ae32a3577daaf4c2606ab1
+          git diff --exit-code HEAD^ HEAD -- Source CMakeLists.txt Resources
+          sw_vers
+          uname -m
+      - name: Build only the UI probe
+        run: |
+          git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-g0 -DCMAKE_C_FLAGS_DEBUG=-g0 \
+            -DCMAKE_PROJECT_INCLUDE="$PWD/tools/ui-diagnostic/Probe.cmake" \
+            -DGRAINFORM_PROBE_SOURCE="$PWD/tools/ui-diagnostic/Probe.cpp"
+          cmake --build build --parallel 3 --target Snapshot
+      - name: Test hover and preset browsing
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence/Synth_01" Synth_01 2>&1 | tee evidence/Synth_01.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-ui-diagnostics
+          path: evidence
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,187 @@
+#include "PluginEditor.h"
+#include <iostream>
+#include <stdexcept>
+
+using namespace juce;
+
+static void require(bool condition, const String& message)
+{
+    if (!condition)
+        throw std::runtime_error(message.toStdString());
+}
+
+template <typename T, typename Predicate>
+static T* findChild(Component& parent, const Predicate& matches)
+{
+    for (auto* child : parent.getChildren())
+    {
+        if (auto* item = dynamic_cast<T*>(child); item != nullptr && matches(*item))
+            return item;
+        if (auto* found = findChild<T>(*child, matches))
+            return found;
+    }
+    return nullptr;
+}
+
+static void pump(int milliseconds = 70)
+{
+    MessageManager::getInstance()->runDispatchLoopUntil(milliseconds);
+}
+
+static MouseEvent mouse(Component& target, Point<float> point, int clicks)
+{
+    auto t = Time::getCurrentTime();
+    return {Desktop::getInstance().getMainMouseSource(), point, ModifierKeys::leftButtonModifier,
+            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &target, &target, t, point, t, clicks, false};
+}
+
+static Image save(Component& component, const File& out, const String& name, const ImageType& type)
+{
+    auto image = component.createComponentSnapshot(component.getLocalBounds(), true, 2.0f, type);
+    FileOutputStream stream(out.getChildFile(name + ".png"));
+    require(stream.openedOk() && PNGImageFormat().writeImageToStream(image, stream), "PNG " + name);
+    return image;
+}
+
+static int brightPixels(const Image& image, Rectangle<int> region)
+{
+    int count = 0;
+    for (int y = region.getY(); y < region.getBottom(); ++y)
+        for (int x = region.getX(); x < region.getRight(); ++x)
+        {
+            const auto ink = image.getPixelAt(x, y);
+            count += ink.getRed() > 145 && ink.getGreen() > 130 && ink.getBlue() > 110;
+        }
+    return count;
+}
+
+static int differences(const Image& before, const Image& after, Rectangle<int> region)
+{
+    int count = 0;
+    for (int y = region.getY(); y < region.getBottom(); ++y)
+        for (int x = region.getX(); x < region.getRight(); ++x)
+            count += before.getPixelAt(x, y) != after.getPixelAt(x, y);
+    return count;
+}
+
+static int failures = 0;
+static void checkPaint(bool condition, const String& message)
+{
+    if (!condition)
+    {
+        ++failures;
+        std::cerr << "PAINT FAILURE: " << message << std::endl;
+    }
+}
+
+static void verifyLabel(const Image& img, const String& name, Rectangle<int> region)
+{
+    const int pixels = brightPixels(img, region);
+    std::cout << name << " bright pixels in text area=" << pixels << std::endl;
+    checkPaint(pixels > 25, "missing text pixels: " + name);
+}
+
+int main(int argc, char** argv)
+{
+    try
+    {
+        require(argc == 3, "usage: Snapshot ABS_OUTPUT_DIR PRESET_STEM");
+        ScopedJuceInitialiser_GUI gui;
+        const File out(argv[1]);
+        require(out.createDirectory().wasOk(), "create output directory");
+        const String stem(argv[2]);
+        GranulumProcessor proc;
+        std::vector<TextButton*> buttons;
+        std::unique_ptr<AudioProcessorEditor> editor(proc.createEditor());
+        editor->setSize(1080, 860);
+        auto* bar = findChild<PresetBar>(*editor, [](auto&) { return true; });
+        require(bar != nullptr, "preset bar");
+        for (const String prefix : {"UNDO", "INIT", "RANDOM", "SAVE"})
+        {
+            auto* button = findChild<TextButton>(*editor, [&](auto& candidate) {
+                return candidate.getButtonText().startsWith(prefix);
+            });
+            require(button != nullptr && button->isVisible(), "button " + prefix);
+            buttons.push_back(button);
+        }
+
+        // Exercise the real JUCE handlers and both raster targets without desktop-input permissions.
+        const auto initialName = proc.getPresetName();
+        require(initialName == "INIT", "expected initial preset INIT");
+        const auto barText = Rectangle<int>(36, 5, bar->getWidth() - 36 - 28 - 58 - 6 - 12, 20) * 2;
+        const NativeImageType native;
+        const SoftwareImageType software;
+        struct Target { const char* name; const ImageType& imageType; };
+        const Target targets[] {{ "native", native }, { "software", software }};
+        Image before[2];
+        for (size_t i = 0; i < 2; ++i)
+        {
+            const String mode(targets[i].name);
+            const auto& type = targets[i].imageType;
+            before[i] = save(*bar, out, mode + "-preset-init", type);
+            verifyLabel(before[i], mode + " INIT preset", barText);
+            for (auto* button : buttons)
+            {
+                const auto label = button->getButtonText();
+                const auto slug = mode + "-" + label.replaceCharacter(' ', '-');
+                const auto textRegion = button->getLocalBounds().reduced(5, 6) * 2;
+                button->setState(Button::buttonNormal);
+                auto normal = save(*button, out, slug + "-normal", type);
+                verifyLabel(normal, slug + " normal", textRegion);
+                button->setState(Button::buttonOver);
+                require(button->isOver(), "hover state " + label);
+                auto over = save(*button, out, slug + "-hover", type);
+                verifyLabel(over, slug + " hover", textRegion);
+                checkPaint(differences(normal, over, textRegion) > 25, "hover paint did not change: " + label);
+                button->setState(Button::buttonNormal);
+            }
+        }
+
+        const auto match = [&] (const File& f) { return f.getFileNameWithoutExtension() == stem; };
+        const auto available = proc.listPresets();
+        const auto preset = std::find_if(available.begin(), available.end(), match);
+        require(preset != available.end(), "factory preset " + stem);
+        const auto folder = preset->getParentDirectory().getFileName();
+        auto pos = Point<float>((float) bar->getWidth() / 3.0f, (float) bar->getHeight() / 2.0f);
+        bar->mouseDown(mouse(*bar, pos, 1));
+        auto* browser = findChild<PresetSaveWindow>(*editor, [](auto& window) { return window.browse; });
+        require(browser != nullptr, "browser did not open");
+        auto* folders = findChild<PresetSaveWindow::Rows>(*browser, [](auto& rows) { return rows.folders; });
+        auto* presets = findChild<PresetSaveWindow::Rows>(*browser, [](auto& rows) { return !rows.folders; });
+        require(folders != nullptr && presets != nullptr, "browser rows");
+        auto clickRow = [](auto& list, int index, int clicks) {
+            require(index >= 0, "required row is absent");
+            auto point = Point<float>(24.0f, (float) (index * list.rowH + list.rowH / 2));
+            if (clicks == 1) list.mouseDown(mouse(list, point, clicks));
+            else list.mouseDoubleClick(mouse(list, point, clicks));
+        };
+        clickRow(*folders, folders->items.indexOf(folder), 1);
+        const auto row = presets->items.indexOf(stem);
+        clickRow(*presets, row, 1);
+        require(proc.getPresetName() == stem, "processor name after single click");
+        require(proc.currentPresetFile() == *preset, "processor file after single click");
+        save(*editor, out, "browser-selected", native);
+        clickRow(*presets, row, 2);
+        pump(400);
+        require(!findChild<PresetSaveWindow>(*editor, [](auto& window) { return window.browse; }), "browser did not close");
+        require(proc.getPresetName() == stem && proc.getPresetFolderName() == folder, "processor name/folder after close");
+        std::cout << "preset state: " << initialName << " -> " << folder << '/' << stem << std::endl;
+        for (size_t i = 0; i < 2; ++i)
+        {
+            const String mode(targets[i].name);
+            const auto& type = targets[i].imageType;
+            const auto loaded = save(*bar, out, mode + "-preset-selected", type);
+            verifyLabel(loaded, mode + " selected preset", barText);
+            checkPaint(differences(before[i], loaded, barText) > 25, "preset repaint did not change");
+        }
+        save(*editor, out, "editor-selected", native);
+        std::cout << (failures == 0 ? "PASS: " : "FAIL: ") << SystemStats::getOperatingSystemName()
+                  << ", paint failures=" << failures << std::endl;
+        return failures == 0 ? 0 : 1;
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "FAIL: " << e.what() << std::endl;
+        return 1;
+    }
+}
