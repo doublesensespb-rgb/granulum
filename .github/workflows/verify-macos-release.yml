@@ -1,0 +1,83 @@
+name: Verify and package GRAIN FORM 1.1.1 for macOS
+on:
+  push:
+    branches: [codex/macos-1.1.1-verification]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get JUCE
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
+
+      - uses: actions/checkout@v4
+        with:
+          ref: f570f9e4cf025bf368011cabb80f8989214fdcc7
+          path: diagnostics
+          sparse-checkout: tools/ui-diagnostic
+
+      - name: Configure
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_PROJECT_INCLUDE="$PWD/diagnostics/tools/ui-diagnostic/Probe.cmake" -DGRAINFORM_PROBE_SOURCE="$PWD/diagnostics/tools/ui-diagnostic/Probe.cpp"
+
+      - name: Build
+        run: cmake --build build --config Release --target Granulum_VST3 Granulum_AU Granulum_Standalone Snapshot -- -quiet
+
+      - name: Verify hover and selected preset colours
+        run: |
+          mkdir -p evidence
+          build/Snapshot_artefacts/Release/Snapshot "$PWD/evidence" Synth_01
+
+      - name: Package
+        run: |
+          mkdir out
+          cp -R "build/Granulum_artefacts/Release/VST3/GRAIN FORM.vst3" out/
+          cp -R "build/Granulum_artefacts/Release/AU/GRAIN FORM.component" out/
+          cp -R "build/Granulum_artefacts/Release/Standalone/GRAIN FORM.app" out/
+          for b in out/*; do codesign --force --deep --sign - "$b"; done
+          lipo -info "out/GRAIN FORM.vst3/Contents/MacOS/GRAIN FORM"
+          cat > out/README.txt <<'TXT'
+          GRAIN FORM for macOS (Apple Silicon + Intel)
+
+          1. Copy "GRAIN FORM.vst3"      to  /Library/Audio/Plug-Ins/VST3/
+             Copy "GRAIN FORM.component" to  /Library/Audio/Plug-Ins/Components/
+          2. Open Terminal and run (removes the "downloaded from internet" block):
+             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/GRAIN FORM.vst3" "/Library/Audio/Plug-Ins/Components/GRAIN FORM.component"
+          3. Rescan plugins in your DAW.
+          TXT
+          ditto -c -k --sequesterRsrc out GRAIN-FORM-1.1.1-macOS.zip
+
+      - name: Verify universal bundles in the finished ZIP
+        run: |
+          set -eu
+          archive=GRAIN-FORM-1.1.1-macOS.zip
+          unzip -tq "$archive"
+          ditto -x -k "$archive" verified
+          for suffix in app component vst3; do
+            bundle="verified/GRAIN FORM.$suffix"
+            lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/GRAIN FORM"
+            codesign --verify --deep --strict "$bundle"
+            test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")" = 1.1.1
+          done
+          shasum -a 256 "$archive"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-ui-evidence
+          path: evidence
+
+      - name: Publish verified macOS ZIP
+        run: |
+          set -eu
+          git fetch origin builds --depth=1
+          git worktree add --detach ../publish FETCH_HEAD
+          cp GRAIN-FORM-1.1.1-macOS.zip ../publish/
+          git -C ../publish config user.name github-actions
+          git -C ../publish config user.email github-actions@users.noreply.github.com
+          git -C ../publish add GRAIN-FORM-1.1.1-macOS.zip
+          git -C ../publish commit -m 'Publish verified GRAIN FORM 1.1.1 macOS'
+          git -C ../publish push origin HEAD:refs/heads/builds
