@@ -73,8 +73,8 @@ namespace Palette
         for (size_t i = 0; i < std::size (dst); ++i) *dst[i] = juce::Colour (c[i]);
         theme = t;
         const bool light = text.getPerceivedBrightness() < 0.5f;
-        hi = light ? juce::Colours::black : juce::Colours::white;
-        onScreen = juce::Colours::white;
+        hi = juce::Colour (light ? 0xff000000u : 0xffffffffu);
+        onScreen = juce::Colour (0xffffffffu);
         knobRing = t == 5 || t == 8 ? juce::Colour (0xff141414) : t == 7 ? juce::Colour (0x22000000)
                  : t >= 9 ? text.withAlpha (light ? 0.55f : 0.3f) : juce::Colour (0x00000000);
         flatLed = t >= 5;
