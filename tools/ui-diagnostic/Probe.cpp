@@ -81,11 +81,34 @@ static void verifyLabel(const Image& img, const String& name, Rectangle<int> reg
     checkPaint(pixels > 25, "missing text pixels: " + name);
 }
 
+static Image saveWindow(Component& editor, const File& out, const String& name)
+{
+    auto* peer = editor.getPeer();
+    require(peer != nullptr, "native peer");
+    peer->performAnyPendingRepaintsNow();
+    pump(180);
+    const auto image = createSnapshotOfNativeWindow(peer->getNativeHandle());
+    require(image.isValid(), "native window capture " + name);
+    FileOutputStream stream(out.getChildFile(name + ".png"));
+    require(stream.openedOk() && PNGImageFormat().writeImageToStream(image, stream), "window PNG " + name);
+    return image;
+}
+
+static void sendMouse(Component& editor, Point<float> at, bool pressed)
+{
+    editor.getPeer()->handleMouseEvent(MouseInputSource::mouse, at,
+                                       pressed ? ModifierKeys::leftButtonModifier : ModifierKeys::noModifiers,
+                                       MouseInputSource::defaultPressure, MouseInputSource::defaultOrientation,
+                                       Time::currentTimeMillis());
+}
+
 int main(int argc, char** argv)
 {
     try
     {
-        require(argc == 3, "usage: Snapshot ABS_OUTPUT_DIR PRESET_STEM");
+        require(argc == 3 || (argc == 4 && String(argv[3]) == "--window"),
+                "usage: Snapshot ABS_OUTPUT_DIR PRESET_STEM [--window]");
+        const bool realWindow = argc == 4;
         ScopedJuceInitialiser_GUI gui;
         const File out(argv[1]);
         require(out.createDirectory().wasOk(), "create output directory");
@@ -94,12 +117,25 @@ int main(int argc, char** argv)
         std::vector<TextButton*> buttons;
         std::unique_ptr<AudioProcessorEditor> editor(proc.createEditor());
         editor->setSize(1080, 860);
+        if (realWindow)
+        {
+            editor->setTopLeftPosition(25, 30);
+            editor->addToDesktop(0);
+            editor->setVisible(true);
+            pump(400);
+            auto* peer = editor->getPeer();
+            require(peer != nullptr, "display did not create an editor peer");
+            const auto renderers = peer->getAvailableRenderingEngines();
+            std::cout << "window rendering engines: " << renderers.joinIntoString(", ")
+                      << "; default index=" << peer->getCurrentRenderingEngine() << std::endl;
+        }
         auto* bar = findChild<PresetBar>(*editor, [](auto&) { return true; });
         require(bar != nullptr, "preset bar");
         for (const String prefix : {"UNDO", "INIT", "RANDOM", "SAVE"})
         {
             auto* button = findChild<TextButton>(*editor, [&](auto& candidate) {
-                return candidate.getButtonText().startsWith(prefix);
+                const auto bounds = editor->getLocalArea(&candidate, candidate.getLocalBounds());
+                return bounds.getY() < 90 && candidate.getButtonText().startsWith(prefix);
             });
             require(button != nullptr && button->isVisible(), "button " + prefix);
             buttons.push_back(button);
@@ -143,16 +179,38 @@ int main(int argc, char** argv)
         require(preset != available.end(), "factory preset " + stem);
         const auto folder = preset->getParentDirectory().getFileName();
         auto pos = Point<float>((float) bar->getWidth() / 3.0f, (float) bar->getHeight() / 2.0f);
-        bar->mouseDown(mouse(*bar, pos, 1));
+        if (realWindow)
+        {
+            auto click = [&](Component& component, Point<float> point) {
+                const auto where = editor->getLocalPoint(&component, point);
+                sendMouse(*editor, where, true);
+                sendMouse(*editor, where, false);
+                pump();
+            };
+            click(*bar, pos);
+        }
+        else
+            bar->mouseDown(mouse(*bar, pos, 1));
         auto* browser = findChild<PresetSaveWindow>(*editor, [](auto& window) { return window.browse; });
         require(browser != nullptr, "browser did not open");
         auto* folders = findChild<PresetSaveWindow::Rows>(*browser, [](auto& rows) { return rows.folders; });
         auto* presets = findChild<PresetSaveWindow::Rows>(*browser, [](auto& rows) { return !rows.folders; });
         require(folders != nullptr && presets != nullptr, "browser rows");
-        auto clickRow = [](auto& list, int index, int clicks) {
+        auto clickRow = [&](auto& list, int index, int clicks) {
             require(index >= 0, "required row is absent");
             auto point = Point<float>(24.0f, (float) (index * list.rowH + list.rowH / 2));
-            if (clicks == 1) list.mouseDown(mouse(list, point, clicks));
+            if (realWindow)
+            {
+                const auto where = editor->getLocalPoint(&list, point);
+                for (int click = 0; click < clicks; ++click)
+                {
+                    sendMouse(*editor, where, true);
+                    pump(35);
+                    sendMouse(*editor, where, false);
+                    pump(65);
+                }
+            }
+            else if (clicks == 1) list.mouseDown(mouse(list, point, clicks));
             else list.mouseDoubleClick(mouse(list, point, clicks));
         };
         clickRow(*folders, folders->items.indexOf(folder), 1);
@@ -161,6 +219,7 @@ int main(int argc, char** argv)
         require(proc.getPresetName() == stem, "processor name after single click");
         require(proc.currentPresetFile() == *preset, "processor file after single click");
         save(*editor, out, "browser-selected", native);
+        if (realWindow) pump(600);
         clickRow(*presets, row, 2);
         pump(400);
         require(!findChild<PresetSaveWindow>(*editor, [](auto& window) { return window.browse; }), "browser did not close");
@@ -175,6 +234,38 @@ int main(int argc, char** argv)
             checkPaint(differences(before[i], loaded, barText) > 25, "preset repaint did not change");
         }
         save(*editor, out, "editor-selected", native);
+        if (realWindow)
+        {
+            auto* peer = editor->getPeer();
+            const auto renderers = peer->getAvailableRenderingEngines();
+            for (int index = 0; index < renderers.size(); ++index)
+            {
+                peer->setCurrentRenderingEngine(index);
+                auto slug = "window-" + renderers[index].upToFirstOccurrenceOf(" ", false, false);
+                sendMouse(*editor, {275.0f, 85.0f}, false);
+                editor->repaint();
+                const auto window = saveWindow(*editor, out, slug + "-selected");
+                const float scale = (float) window.getWidth() / (float) editor->getWidth();
+                require(std::abs((float) window.getHeight() - scale * (float) editor->getHeight()) <= 2.0f,
+                        "native window capture dimensions");
+                const auto presetRegion = (editor->getLocalArea(bar, barText / 2) * scale).getIntersection(window.getBounds());
+                verifyLabel(window, slug + " selected preset", presetRegion);
+                for (auto* button : buttons)
+                {
+                    const auto centre = editor->getLocalPoint(button, button->getLocalBounds().getCentre()).toFloat();
+                    sendMouse(*editor, centre, false);
+                    pump();
+                    checkPaint(button->isOver(), "window hover: " + button->getButtonText());
+                    const auto label = button->getButtonText();
+                    const auto hovered = saveWindow(*editor, out, slug + "-hover-" + label.replaceCharacter(' ', '-'));
+                    const auto labelRegion = (editor->getLocalArea(button, button->getLocalBounds().reduced(5, 6)) * scale)
+                        .getIntersection(hovered.getBounds());
+                    verifyLabel(window, slug + " " + label + " normal", labelRegion);
+                    verifyLabel(hovered, slug + " " + label + " hover", labelRegion);
+                    verifyLabel(hovered, slug + " preset while hovering " + label, presetRegion);
+                }
+            }
+        }
         std::cout << (failures == 0 ? "PASS: " : "FAIL: ") << SystemStats::getOperatingSystemName()
                   << ", paint failures=" << failures << std::endl;
         return failures == 0 ? 0 : 1;

@@ -11,12 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify originals
         run: |
-          test "$(git rev-parse HEAD^)" = ce07fb091a0c5fccc4ae32a3577daaf4c2606ab1
-          git diff --exit-code HEAD^ HEAD -- Source CMakeLists.txt Resources
+          baseline=ce07fb091a0c5fccc4ae32a3577daaf4c2606ab1
+          git merge-base --is-ancestor "$baseline" HEAD
+          git diff --exit-code "$baseline" HEAD -- Source CMakeLists.txt Resources
+          xcodebuild -version
           sw_vers
           uname -m
       - name: Build only the UI probe
@@ -31,6 +33,10 @@ jobs:
           set -o pipefail
           mkdir -p evidence
           build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence/Synth_01" Synth_01 2>&1 | tee evidence/Synth_01.log
+      - name: Compare live-window CoreGraphics and Software Renderer
+        run: |
+          set -o pipefail
+          build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence/window" Synth_01 --window 2>&1 | tee evidence/window.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
