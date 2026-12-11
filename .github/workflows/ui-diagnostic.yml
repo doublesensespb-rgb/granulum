@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify originals
         run: |
@@ -29,15 +29,26 @@ jobs:
             -DCMAKE_PROJECT_INCLUDE="$PWD/tools/ui-diagnostic/Probe.cmake" \
             -DGRAINFORM_PROBE_SOURCE="$PWD/tools/ui-diagnostic/Probe.cpp"
           cmake --build build --parallel 3 --target Snapshot
-      - name: Test hover and preset browsing
+      - name: Capture baseline and run two-colour control
         run: |
           set -o pipefail
           mkdir -p evidence
-          build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence/Synth_01" Synth_01 2>&1 | tee evidence/Synth_01.log
+          probe=build/Snapshot_artefacts/Debug/Snapshot
+          baseline_status=0
+          "$probe" "$PWD/evidence/baseline" Synth_01 2>&1 | tee evidence/baseline.log || baseline_status=$?
+          echo "baseline exit=$baseline_status"
+          "$probe" "$PWD/evidence/control" Synth_01 --literal-colours 2>&1 | tee evidence/control.log
       - name: Compare live-window CoreGraphics and Software Renderer
+        if: always() && !cancelled()
         run: |
           set -o pipefail
-          build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence/window" Synth_01 --window 2>&1 | tee evidence/window.log
+          mkdir -p evidence
+          probe=build/Snapshot_artefacts/Debug/Snapshot
+          if [[ ! -x "$probe" ]]; then exit 1; fi
+          baseline_status=0
+          "$probe" "$PWD/evidence/window-baseline" Synth_01 --window 2>&1 | tee evidence/window-baseline.log || baseline_status=$?
+          echo "window baseline exit=$baseline_status"
+          "$probe" "$PWD/evidence/window-control" Synth_01 --window --literal-colours 2>&1 | tee evidence/window-control.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

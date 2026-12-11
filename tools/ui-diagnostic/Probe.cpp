@@ -106,10 +106,30 @@ int main(int argc, char** argv)
 {
     try
     {
-        require(argc == 3 || (argc == 4 && String(argv[3]) == "--window"),
-                "usage: Snapshot ABS_OUTPUT_DIR PRESET_STEM [--window]");
-        const bool realWindow = argc == 4;
+        require(argc >= 3 && argc <= 5, "usage: Snapshot ABS_OUTPUT_DIR PRESET_STEM [--window] [--literal-colours]");
+        bool realWindow = false, literalColours = false;
+        for (int i = 3; i < argc; ++i)
+        {
+            const String flag(argv[i]);
+            require(flag == "--window" || flag == "--literal-colours", "unknown option " + flag);
+            realWindow |= flag == "--window";
+            literalColours |= flag == "--literal-colours";
+        }
         ScopedJuceInitialiser_GUI gui;
+        auto printColours = [](const char* phase) {
+            std::cout << phase << " theme=" << Palette::theme << " text=" << String::toHexString((int) Palette::text.getARGB())
+                      << " hi=" << String::toHexString((int) Palette::hi.getARGB())
+                      << " onScreen=" << String::toHexString((int) Palette::onScreen.getARGB())
+                      << " JUCE white=" << String::toHexString((int) Colours::white.getARGB()) << std::endl;
+        };
+        printColours("startup");
+        if (literalColours)
+        {
+            // Differential diagnosis: change only the two palette entries in memory.
+            Palette::hi = Colour(0xffffffff);
+            Palette::onScreen = Colour(0xffffffff);
+            printColours("control");
+        }
         const File out(argv[1]);
         require(out.createDirectory().wasOk(), "create output directory");
         const String stem(argv[2]);
