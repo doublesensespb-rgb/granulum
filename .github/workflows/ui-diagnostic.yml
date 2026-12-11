@@ -2,6 +2,7 @@ name: GRAIN FORM 1.1.0 diagnostic only
 on:
   push:
     branches: [codex/diagnostic-ui-1.1.0]
+    paths: [tools/ui-diagnostic/**]
 permissions:
   contents: read
 jobs:

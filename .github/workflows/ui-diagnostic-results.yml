@@ -1,0 +1,43 @@
+name: Read GRAIN FORM diagnostic evidence
+on:
+  push:
+    branches: [codex/diagnostic-ui-1.1.0]
+    paths: [.github/workflows/ui-diagnostic-results.yml]
+permissions:
+  actions: read
+jobs:
+  report:
+    strategy:
+      fail-fast: false
+      matrix:
+        run_id: [48801369784, 48802337741]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ matrix.run_id }}
+    steps:
+      - name: Read probe logs from retained diagnostic artifact
+        run: |
+          set -euo pipefail
+          for i in {1..64}; do
+            phase=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .status)
+            if [[ "$phase" == completed ]]; then break; fi
+            sleep 15
+          done
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n macos-ui-diagnostics --dir evidence
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          evidence = Path("evidence")
+          report = []
+          for path in sorted(evidence.glob("*.log")):
+              report.append(path.name + "\n" + path.read_text(errors="replace")[-14000:])
+          pngs = sorted(evidence.rglob("*.png"))
+          report.append(f"PNG count: {len(pngs)}\n" + "\n".join(
+              f"{path.relative_to(evidence)} {path.stat().st_size} {hashlib.sha256(path.read_bytes()).hexdigest()}"
+              for path in pngs if "preset-" in path.name or "window-" in path.name))
+          diagnostic = "\n\n".join(report)
+          escaped = diagnostic.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print("::notice title=UI results::" + escaped)
+          PY
