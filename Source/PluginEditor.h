@@ -1097,6 +1097,7 @@ public:
     HarmonicEditor& harmonicEditor() { return harmonics; }
     GranulumLook& lookAndFeel() { return look; }
     void selectFx (int i);
+    void updateDelayTimeVisibility();
     void selectFilter (int i);
     void showAmp() { selectLfo (3); }
     void showLinks() { selectLfo (4); }   // 1.0.5 (Snapshot)

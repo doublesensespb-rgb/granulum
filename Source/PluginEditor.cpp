@@ -5678,17 +5678,25 @@ void GranulumEditor::selectLfo (int i)
     if (i < kNumLfos) lfoEditor.setLfo (i);
 }
 
+void GranulumEditor::updateDelayTimeVisibility()
+{
+    const bool delaySelected = selectedFx == 1;
+    const bool synced = proc.apvts.getRawParameterValue (ParamID::delaySync)->load() > 0.5f;
+    delayKnobs[0]->setVisible (delaySelected && ! synced);
+    delayDiv.setVisible (delaySelected && synced);
+}
+
 void GranulumEditor::selectFx (int i)
 {
     selectedFx = i;
     for (int t = 0; t < 3; ++t) { fxTabs[(size_t) t]->selected = (t == i); fxTabs[(size_t) t]->repaint(); }
     for (auto& k : distKnobs)  k->setVisible (i == 0);
-    for (auto& k : delayKnobs) k->setVisible (i == 1);
+    for (size_t j = 1; j < delayKnobs.size(); ++j) delayKnobs[j]->setVisible (i == 1);
     for (auto& k : revKnobs)   k->setVisible (i == 2);
     distType.setVisible (i == 0);
     delaySync.setVisible (i == 1);
     delayPing.setVisible (i == 1);
-    delayDiv.setVisible (i == 1);
+    updateDelayTimeVisibility();
     for (int b = 1; b < 4; ++b) routes[(size_t) b]->setVisible (b - 1 == i);
     resized();
     repaint();
@@ -5985,9 +5993,7 @@ void GranulumEditor::timerCallback()
     if (tabsChanged) for (auto& t : fxTabs) t->repaint();
 
     // delay: TIME knob in free mode, division box when synced
-    const bool dsync = on (ParamID::delaySync);
-    delayKnobs[0]->setVisible (selectedFx == 1 && ! dsync);
-    delayDiv.setVisible (selectedFx == 1 && dsync);
+    updateDelayTimeVisibility();
 
     for (int l = 0; l < kNumLfos; ++l)
     {
@@ -6323,7 +6329,7 @@ void GranulumEditor::paint (Graphics& g)
     g.setColour (Palette::label);
     g.setFont (uiFont (10.5f * sc, false, 0.08f));
     if (selectedFx == 0) g.drawText ("TYPE", distTypeLabel, Justification::centredLeft, false);
-    if (selectedFx == 1 && proc.apvts.getRawParameterValue (ParamID::delaySync)->load() > 0.5f)
+    if (delayDiv.isVisible())
         g.drawText ("TIME", distTypeLabel, Justification::centredLeft, false);
 
     if (selectedLfo == kNumLfos)
