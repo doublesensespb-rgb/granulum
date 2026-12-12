@@ -1,0 +1,25 @@
+name: Audit macOS interface 1.1.2
+on:
+  push:
+    branches: [codex/ui-audit-1.1.2]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine checks
+        run: clang++ -std=c++17 -O2 -ISource test/engine_test.cpp -o /tmp/gf-check && /tmp/gf-check
+      - name: Build diagnostic editor
+        run: |
+          git clone --quiet --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-g0 -DCMAKE_PROJECT_INCLUDE="$PWD/tools/ui-diagnostic/Probe.cmake" -DGRAINFORM_PROBE_SOURCE="$PWD/tools/ui-diagnostic/Probe.cpp"
+          cmake --build build --parallel 3 --target Snapshot
+      - name: Check controls, presets and rendering
+        run: build/Snapshot_artefacts/Debug/Snapshot "$PWD/evidence" Synth_01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-ui-evidence
+          path: evidence
