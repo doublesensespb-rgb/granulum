@@ -1,0 +1,7 @@
+function(configure_ui_probe)
+    get_target_property(sources Snapshot SOURCES)
+    list(REMOVE_ITEM sources tools/Snapshot.cpp)
+    set_property(TARGET Snapshot PROPERTY SOURCES ${sources} "${GRAINFORM_PROBE_SOURCE}")
+    target_include_directories(Snapshot PRIVATE "${CMAKE_SOURCE_DIR}/Source")
+endfunction()
+cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL configure_ui_probe)
