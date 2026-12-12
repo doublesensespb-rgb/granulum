@@ -1207,6 +1207,7 @@ private:
     bool peakLayout[2] { false, false };
     std::vector<std::unique_ptr<Knob>> widthKnobs;  // TEST: WIDTH for BAND PASS
     int  filtLayout[2] { 0, 0 };                    // 0 = 2 knobs, 1 = PEAK (cutoff gain q), 2 = BP (cutoff reso width)
+    void updateFilterControls();
     void layoutFilterKnobs();
     std::vector<std::unique_ptr<Knob>> subKnobs;   // OSC 4 SUB: VOL, OCT
     std::vector<std::unique_ptr<Knob>> heroKnobs, smallKnobs, osc1Knobs, osc2Knobs, osc3Knobs, filterKnobs, filter2Knobs,

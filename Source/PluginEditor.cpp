@@ -5702,13 +5702,38 @@ void GranulumEditor::selectFx (int i)
     repaint();
 }
 
+void GranulumEditor::updateFilterControls()
+{
+    bool layoutChanged = false;
+    for (int i = 0; i < 2; ++i)
+    {
+        const auto mode = (int) proc.apvts.getRawParameterValue (i == 0 ? ParamID::ftype : ParamID::ftype2)->load();
+        const bool peak = mode == FilterUnit::Peak;
+        const bool bandPass = mode == FilterUnit::BP;
+        const bool shown = selectedFilter == i;
+        auto& knobs = i == 0 ? filterKnobs : filter2Knobs;
+        knobs[0]->setVisible (shown);
+        knobs[1]->setVisible (shown && ! peak);
+        peakKnobs[i]->setVisible (shown && peak);
+        peakQKnobs[i]->setVisible (shown && peak);
+        widthKnobs[i]->setVisible (shown && bandPass);
+        (i == 0 ? keySwitch : keySwitch2).setVisible (shown && ! peak);
+        const int layout = peak ? 1 : bandPass ? 2 : 0;
+        layoutChanged |= filtLayout[i] != layout;
+        filtLayout[i] = layout;
+        peakLayout[i] = peak;
+    }
+    if (layoutChanged)
+        layoutFilterKnobs();
+    filterKnobs[0]->slider.setTooltip (peakLayout[0] ? "PEAK frequency (does not follow the note)" : "Cutoff follows the note you play (set at C3). The readout shows the note where it cuts.");
+}
+
 void GranulumEditor::selectFilter (int i)
 {
     selectedFilter = i;
     for (int t = 0; t < 2; ++t) { filterTabs[(size_t) t]->selected = (t == i); filterTabs[(size_t) t]->repaint(); }
     filterScope.which = i;
-    for (auto& k : filterKnobs)  k->setVisible (i == 0);
-    for (auto& k : filter2Knobs) k->setVisible (i == 1);
+    updateFilterControls();
     filterType.setVisible (i == 0);
     filterType2.setVisible (i == 1);
     routes[0]->setVisible (i == 0);
@@ -5952,35 +5977,16 @@ void GranulumEditor::timerCallback()
     dim ({ &osc3Grain }, o3);
     dimK (heroKnobs, gOn); dimK (smallKnobs, gOn); dim ({ &rndGrains }, gOn);
     dimK (filterKnobs, fOn); dim ({ &filterType, routes[0].get() }, fOn);
+    updateFilterControls();
+    for (int i = 0; i < 2; ++i)
     {
-        // PEAK shows GAIN where RESO is
-        const bool p1 = (int) s.getRawParameterValue (ParamID::ftype)->load() == FilterUnit::Peak;
-        const bool p2 = (int) s.getRawParameterValue (ParamID::ftype2)->load() == FilterUnit::Peak;
-        const bool b1 = (int) s.getRawParameterValue (ParamID::ftype)->load() == FilterUnit::BP;
-        const bool b2 = (int) s.getRawParameterValue (ParamID::ftype2)->load() == FilterUnit::BP;
-        auto vis = [] (Component& c, bool v) { if (c.isVisible() != v) c.setVisible (v); };
-        vis (*filterKnobs[1],  selectedFilter == 0 && ! p1);
-        vis (*peakKnobs[0],    selectedFilter == 0 && p1);
-        vis (*filter2Knobs[1], selectedFilter == 1 && ! p2);
-        vis (*peakKnobs[1],    selectedFilter == 1 && p2);
-        vis (*peakQKnobs[0],   selectedFilter == 0 && p1);
-        vis (*peakQKnobs[1],   selectedFilter == 1 && p2);
-        peakKnobs[0]->setAlpha (fOn ? 1.0f : 0.38f);
-        peakKnobs[1]->setAlpha (f2On ? 1.0f : 0.38f);
-        peakQKnobs[0]->setAlpha (fOn ? 1.0f : 0.38f);
-        peakQKnobs[1]->setAlpha (f2On ? 1.0f : 0.38f);
-        vis (*widthKnobs[0], selectedFilter == 0 && b1);
-        vis (*widthKnobs[1], selectedFilter == 1 && b2);
-        widthKnobs[0]->setAlpha (fOn ? 1.0f : 0.38f);
-        widthKnobs[1]->setAlpha (f2On ? 1.0f : 0.38f);
-        const int l1 = p1 ? 1 : b1 ? 2 : 0, l2 = p2 ? 1 : b2 ? 2 : 0;
-        if (l1 != filtLayout[0] || l2 != filtLayout[1]) { filtLayout[0] = l1; filtLayout[1] = l2; peakLayout[0] = p1; peakLayout[1] = p2; layoutFilterKnobs(); }
-        vis (keySwitch,  selectedFilter == 0 && ! p1);   // PEAK never follows the note
-        vis (keySwitch2, selectedFilter == 1 && ! p2);
-        keySwitch.setAlpha (fOn ? 1.0f : 0.38f);
-        keySwitch2.setAlpha (f2On ? 1.0f : 0.38f);
-        filterKnobs[0]->slider.setTooltip (p1 ? "PEAK frequency (does not follow the note)" : "Cutoff follows the note you play (set at C3). The readout shows the note where it cuts.");
+        const float alpha = (i == 0 ? fOn : f2On) ? 1.0f : 0.38f;
+        peakKnobs[i]->setAlpha (alpha);
+        peakQKnobs[i]->setAlpha (alpha);
+        widthKnobs[i]->setAlpha (alpha);
     }
+    keySwitch.setAlpha (fOn ? 1.0f : 0.38f);
+    keySwitch2.setAlpha (f2On ? 1.0f : 0.38f);
     dimK (filter2Knobs, f2On); dim ({ &filterType2, routes[4].get() }, f2On);
     // tabs: repaint only when a lamp changes (repainting them every frame also repaints the window behind them)
     const int tabState = (fOn ? 1 : 0) | (f2On ? 2 : 0) | (on (ParamID::distOn) ? 4 : 0) | (lOn ? 8 : 0) | (rOn ? 16 : 0);
