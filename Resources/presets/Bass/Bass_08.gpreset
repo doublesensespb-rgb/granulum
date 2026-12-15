@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<GRANULUM samplePath="" harmonics="0.0000,0.0000,0.0000,0.0000,0.4923,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000"
+<GRANULUM samplePath="" harmonics="0.0000,0.0000,0.0000,0.0000,0.4923,0.0000,0.0000,0.0000,0.0000,0.0000,0.2769,0.0000,0.0000,0.0000,0.0000,0.0000"
           presetName="Bass_08" presetFolder="Bass" randMask="1023" noiseOrder="3"
           distOrder="2" modeOrder="2" randOrder="2" filtOrder="2" oscFold="000"
-          pluginVersion="1.0.9" grainMask="65535" mods="harm5:0:-0.9300;subVol:0:0.7800;eq3Gain:1:0.4100;distDrive:1:0.6800;pitch:2:0.0600;harm3:0:0.5300;harm7:1:0.1700;harm9:0:0.4100"
+          pluginVersion="1.1.0" grainMask="65535" mods="harm5:0:-0.9300;subVol:0:0.7800;eq3Gain:1:0.4100;distDrive:1:0.6800;pitch:2:0.0600;harm3:0:0.5300;harm7:1:0.1700;harm9:0:0.4100;cutoff:0:0.2700"
           lfoShape1="0.0000,0.0000,0.000;0.1387,0.9070,0.000;0.5226,0.2326,0.000;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.0806,0.0000,0.000;0.2290,0.0000,1.000;0.6871,0.2791,0.000;0.7871,0.0000,0.000;0.9710,0.0000,0.000;1.0000,0.0000,0.000"
           lfoShape3="0.0000,0.0000,0.000;0.2097,1.0000,-0.388;1.0000,0.0000,0.000"
@@ -19,7 +19,7 @@
   <PARAM id="chime" value="0.0"/>
   <PARAM id="chord" value="0.0"/>
   <PARAM id="clipOn" value="0.0"/>
-  <PARAM id="cutoff" value="382.2783813476562"/>
+  <PARAM id="cutoff" value="221.9625549316406"/>
   <PARAM id="cutoff2" value="799.9998168945312"/>
   <PARAM id="delayDiv" value="9.0"/>
   <PARAM id="delayFb" value="0.4000000059604645"/>
@@ -124,7 +124,7 @@
   <PARAM id="osc1Pan" value="0.0"/>
   <PARAM id="osc1Semi" value="0.0"/>
   <PARAM id="osc1Tune" value="0.0"/>
-  <PARAM id="osc1Vol" value="0.5600000023841858"/>
+  <PARAM id="osc1Vol" value="0.5799999833106995"/>
   <PARAM id="osc1Wave" value="1.0"/>
   <PARAM id="osc1WaveMix" value="0.0"/>
   <PARAM id="osc2Grain" value="0.0"/>
@@ -140,7 +140,7 @@
   <PARAM id="osc3Pan" value="0.0"/>
   <PARAM id="osc3Type" value="4.0"/>
   <PARAM id="osc3Vol" value="0.0"/>
-  <PARAM id="output" value="12.29999923706055"/>
+  <PARAM id="output" value="1.400001525878906"/>
   <PARAM id="peakGain" value="0.0"/>
   <PARAM id="peakGain2" value="0.0"/>
   <PARAM id="peakQ" value="1.0"/>
@@ -151,13 +151,13 @@
   <PARAM id="reso" value="0.7070000171661377"/>
   <PARAM id="reso2" value="0.7070000171661377"/>
   <PARAM id="revLowCut" value="20.0"/>
-  <PARAM id="revMix" value="0.0"/>
-  <PARAM id="revOn" value="0.0"/>
-  <PARAM id="revR1" value="0.0"/>
+  <PARAM id="revMix" value="0.08999999612569809"/>
+  <PARAM id="revOn" value="1.0"/>
+  <PARAM id="revR1" value="1.0"/>
   <PARAM id="revR2" value="0.0"/>
   <PARAM id="revR3" value="0.0"/>
   <PARAM id="revR4" value="0.0"/>
-  <PARAM id="revSize" value="0.0"/>
+  <PARAM id="revSize" value="0.07000000774860382"/>
   <PARAM id="scatter" value="0.0"/>
   <PARAM id="shimmer" value="0.0"/>
   <PARAM id="shimmerMode" value="0.0"/>

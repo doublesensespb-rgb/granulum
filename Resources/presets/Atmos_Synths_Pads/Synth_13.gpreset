@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <GRANULUM samplePath="" harmonics="0.7808,0.3890,0.0000,0.8220,0.0000,0.2872,0.0000,0.2069,0.0596,0.2124,0.0000,0.2931,0.0365,0.0000,0.0000,0.0000"
-          presetName="Synth_07" pluginVersion="1.0.7" grainMask="65520"
-          mods="cutoff:0:0.4744;osc1Oct:2:0.3944;osc3Vol:1:0.7933;cutoff2:0:0.3500"
-          lfoShape1="0.0000,0.0000,-0.333;0.0533,0.0000,0.051;0.5205,0.0000,0.000;0.5355,0.7209,0.055;1.0000,0.0000,0.000"
+          presetName="Synth_13" pluginVersion="1.1.0" grainMask="65520"
+          mods="cutoff:0:0.4744;osc1Oct:2:0.3944;osc3Vol:1:0.7933;cutoff2:0:0.2700"
+          lfoShape1="0.0000,0.0000,-0.333;0.0533,0.0000,0.051;0.3968,0.0000,0.000;0.4419,0.7209,0.055;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape3="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
-          presetFolder="Synths" randMask="127" noiseOrder="3" distOrder="2"
-          modeOrder="2" randOrder="2" filtOrder="2" oscFold="000">
+          presetFolder="Atmos_Synths_Pads" randMask="127" noiseOrder="3"
+          distOrder="2" modeOrder="2" randOrder="2" filtOrder="2" oscFold="000"
+          filterVer="1">
   <PARAM id="ampA" value="5.40136194229126"/>
   <PARAM id="ampD" value="492.0979614257812"/>
   <PARAM id="ampOn" value="1.0"/>
@@ -16,8 +17,8 @@
   <PARAM id="bloom" value="0.569667637348175"/>
   <PARAM id="chime" value="0.0"/>
   <PARAM id="chord" value="6.0"/>
-  <PARAM id="cutoff" value="604.03369140625"/>
-  <PARAM id="cutoff2" value="251.8662261962891"/>
+  <PARAM id="cutoff" value="8473.4609375"/>
+  <PARAM id="cutoff2" value="414.5615539550781"/>
   <PARAM id="delayDiv" value="15"/>
   <PARAM id="delayFb" value="0.2205702066421509"/>
   <PARAM id="delayMix" value="0.1978523135185242"/>
@@ -92,7 +93,7 @@
   <PARAM id="osc3On" value="0.0"/>
   <PARAM id="osc3Type" value="0"/>
   <PARAM id="osc3Vol" value="0.01199998706579208"/>
-  <PARAM id="output" value="13.60000228881836"/>
+  <PARAM id="output" value="13.5"/>
   <PARAM id="peakGain" value="0.0"/>
   <PARAM id="peakGain2" value="-10.9370002746582"/>
   <PARAM id="porta" value="0.0"/>
@@ -121,26 +122,26 @@
   <PARAM id="shimmerMode" value="0.0"/>
   <PARAM id="eq1On" value="1.0"/>
   <PARAM id="eq1Type" value="1.0"/>
-  <PARAM id="eq1Freq" value="79.99998474121094"/>
-  <PARAM id="eq1Gain" value="0.0"/>
+  <PARAM id="eq1Freq" value="133.5480041503906"/>
+  <PARAM id="eq1Gain" value="-15.31914901733398"/>
   <PARAM id="eq1Q" value="0.7100000381469727"/>
   <PARAM id="eq1Slope" value="0.0"/>
   <PARAM id="eq2On" value="1.0"/>
   <PARAM id="eq2Type" value="2.0"/>
-  <PARAM id="eq2Freq" value="249.9999542236328"/>
-  <PARAM id="eq2Gain" value="0.0"/>
+  <PARAM id="eq2Freq" value="238.2024841308594"/>
+  <PARAM id="eq2Gain" value="-7.085105895996094"/>
   <PARAM id="eq2Q" value="1.0"/>
   <PARAM id="eq2Slope" value="0.0"/>
   <PARAM id="eq3On" value="1.0"/>
   <PARAM id="eq3Type" value="2.0"/>
-  <PARAM id="eq3Freq" value="999.9999389648438"/>
-  <PARAM id="eq3Gain" value="0.0"/>
+  <PARAM id="eq3Freq" value="473.5606079101562"/>
+  <PARAM id="eq3Gain" value="2.10638427734375"/>
   <PARAM id="eq3Q" value="1.0"/>
   <PARAM id="eq3Slope" value="0.0"/>
   <PARAM id="eq4On" value="1.0"/>
   <PARAM id="eq4Type" value="2.0"/>
-  <PARAM id="eq4Freq" value="3500.0"/>
-  <PARAM id="eq4Gain" value="0.0"/>
+  <PARAM id="eq4Freq" value="2242.68505859375"/>
+  <PARAM id="eq4Gain" value="2.489360809326172"/>
   <PARAM id="eq4Q" value="1.0"/>
   <PARAM id="eq4Slope" value="0.0"/>
   <PARAM id="eq5On" value="1.0"/>
@@ -186,4 +187,6 @@
   <PARAM id="subH5" value="0.0"/>
   <PARAM id="pitch" value="0.0"/>
   <PARAM id="grainSync" value="0.0"/>
+  <PARAM id="filterKey" value="1.0"/>
+  <PARAM id="filterKey2" value="1.0"/>
 </GRANULUM>

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <GRANULUM samplePath="" harmonics="1.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000"
-          presetName="Synth_07" pluginVersion="1.0.7" grainMask="65535"
+          presetName="Synth_03" pluginVersion="1.1.0" grainMask="65535"
           mods="" lfoShape1="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape3="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
-          presetFolder="Synths" randMask="127" noiseOrder="3" distOrder="2"
-          modeOrder="2" randOrder="2" filtOrder="2" oscFold="000">
+          presetFolder="Atmos_Synths_Pads" randMask="127" noiseOrder="3"
+          distOrder="2" modeOrder="2" randOrder="2" filtOrder="2" oscFold="000"
+          filterVer="1">
   <PARAM id="ampA" value="0.0"/>
   <PARAM id="ampD" value="300.0000305175781"/>
   <PARAM id="ampOn" value="1.0"/>
@@ -99,7 +100,7 @@
   <PARAM id="osc3Pan" value="0.0"/>
   <PARAM id="osc3Type" value="0"/>
   <PARAM id="osc3Vol" value="0.5"/>
-  <PARAM id="output" value="-7.799999237060547"/>
+  <PARAM id="output" value="-4.399999618530273"/>
   <PARAM id="peakGain" value="0.0"/>
   <PARAM id="peakGain2" value="0.0"/>
   <PARAM id="peakQ" value="1.0"/>
@@ -185,4 +186,6 @@
   <PARAM id="osc1Detune" value="0.25"/>
   <PARAM id="osc1Blend" value="0.75"/>
   <PARAM id="grainSync" value="1.0"/>
+  <PARAM id="filterKey" value="1.0"/>
+  <PARAM id="filterKey2" value="1.0"/>
 </GRANULUM>
