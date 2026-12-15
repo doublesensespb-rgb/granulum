@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <GRANULUM samplePath="" harmonics="0.2154,0.0000,0.1846,0.0000,0.2769,0.0000,0.1077,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000"
-          presetName="Bass_11" presetFolder="Bass" randMask="1023" noiseOrder="3"
+          presetName="Bass_04" presetFolder="Bass" randMask="1023" noiseOrder="3"
           distOrder="2" modeOrder="2" randOrder="2" filtOrder="2" oscFold="000"
-          pluginVersion="1.0.9" grainMask="65535" mods="distDrive:0:0.9267;revMix:0:0.3200;subVol:1:1.0000;osc1Vol:1:1.0000;osc1WaveMix:0:0.2000;cutoff:0:0.4800"
+          pluginVersion="1.1.0" grainMask="65535" mods="distDrive:0:0.9267;revMix:0:0.3200;subVol:1:1.0000;osc1Vol:1:1.0000;osc1WaveMix:0:0.2000;cutoff:0:0.4800"
           lfoShape1="0.0000,0.0000,0.000;0.5032,0.1628,0.000;0.5677,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.3323,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape3="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
@@ -148,7 +148,7 @@
   <PARAM id="osc3Pan" value="0.0"/>
   <PARAM id="osc3Type" value="0.0"/>
   <PARAM id="osc3Vol" value="0.5"/>
-  <PARAM id="output" value="6.100002288818359"/>
+  <PARAM id="output" value="1.299999237060547"/>
   <PARAM id="peakGain" value="0.0"/>
   <PARAM id="peakGain2" value="0.0"/>
   <PARAM id="peakQ" value="1.0"/>

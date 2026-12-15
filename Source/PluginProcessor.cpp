@@ -2327,13 +2327,46 @@ void GranulumProcessor::installFactorySamples()
     }
 }
 
-// 1.0.8: the factory presets ship inside the plugin and are written to Documents/GRAIN FORM/Presets/<folder> once
-// (a file that is already there is never touched - a user's own edit stays)
+// Only replace unmodified factory files from the original bank.
+static bool matchesPreviousFactoryPreset (const File& target, const String& relativePath)
+{
+    static constexpr struct { const char* path; uint64 hash; } originals[] = {
+        { "Atmos_Synths_Pads/Synth_03.gpreset", 0xe4a57387db8a7075ULL },
+        { "Atmos_Synths_Pads/Synth_04.gpreset", 0x5319891baace3edcULL },
+        { "Atmos_Synths_Pads/Synth_13.gpreset", 0x9115eb46e835d377ULL },
+        { "Bass/Bass_01.gpreset", 0x680989622a96fd43ULL },
+        { "Bass/Bass_02.gpreset", 0x7f7901ee26c84c27ULL },
+        { "Bass/Bass_03.gpreset", 0xcbd04675dead281bULL },
+        { "Bass/Bass_04.gpreset", 0x208f38fda3d0da9ULL },
+        { "Bass/Bass_05.gpreset", 0x6bb62e11af7b9e76ULL },
+        { "Bass/Bass_06.gpreset", 0xe2e821899db3aa1fULL },
+        { "Bass/Bass_07.gpreset", 0x3b5b41620fcb4d6fULL },
+        { "Bass/Bass_08.gpreset", 0xcdb725be38ce2b0aULL },
+        { "Bass/Bass_09.gpreset", 0x7f3b914b4b9a599cULL },
+        { "Bass/Bass_10.gpreset", 0x83f0456e502e8922ULL },
+        { "Bass/Bass_11.gpreset", 0x595cd2d95164f9f0ULL }
+    };
+    for (const auto& entry : originals)
+    {
+        if (relativePath != entry.path)
+            continue;
+        // FNV-1a over the original ASCII XML, accepting either Git checkout line ending.
+        auto xml = target.loadFileAsString().replace ("\r\n", "\n");
+        uint64 hash = 14695981039346656037ULL;
+        for (auto bytes = xml.toRawUTF8(); *bytes != 0; ++bytes)
+            hash = (hash ^ static_cast<unsigned char> (*bytes)) * 1099511628211ULL;
+        return hash == entry.hash;
+    }
+    return false;
+}
+
 void GranulumProcessor::installFactoryPresets()
 {
+    static CriticalSection installLock;
+    const ScopedLock lock (installLock);
     static bool done = false;
     if (done) return;
-    done = true;
+    bool installed = true;
     int msize = 0;
     const char* manifest = nullptr;
     for (int i = 0; i < BinaryData::namedResourceListSize && manifest == nullptr; ++i)
@@ -2350,7 +2383,8 @@ void GranulumProcessor::installFactoryPresets()
         const auto file = line.fromFirstOccurrenceOf ("|", false, false).trim();
         if (file.isEmpty()) continue;
         const auto target = (folder.isEmpty() ? root : root.getChildFile (folder)).getChildFile (file);
-        if (target.existsAsFile()) continue;
+        if (target.existsAsFile() && ! matchesPreviousFactoryPreset (target, folder + "/" + file))
+            continue;
         for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
             if (String (BinaryData::getNamedResourceOriginalFilename (BinaryData::namedResourceList[i])) == file)
             {
@@ -2358,11 +2392,12 @@ void GranulumProcessor::installFactoryPresets()
                 if (const char* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size))
                 {
                     target.getParentDirectory().createDirectory();
-                    target.replaceWithData (data, (size_t) size);
+                    if (! target.replaceWithData (data, (size_t) size)) installed = false;
                 }
                 break;
             }
     }
+    done = installed;
 }
 
 bool GranulumProcessor::isFactorySample() const

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <GRANULUM samplePath="" harmonics="1.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000"
-          presetName="Bass_808" presetFolder="Bass_Synth" randMask="1023"
-          noiseOrder="3" distOrder="2" modeOrder="2" randOrder="2" oscFold="000"
-          pluginVersion="1.0.1" grainMask="65535" mods="osc1Tune:0:0.0300;osc1Tune:1:0.2600;osc3Vol:0:0.1600"
+          presetName="Bass_01" presetFolder="Bass" randMask="1023" noiseOrder="3"
+          distOrder="2" modeOrder="2" randOrder="2" oscFold="000" pluginVersion="1.1.0"
+          grainMask="65535" mods="osc1Tune:0:0.0300;osc1Tune:1:0.2600;osc3Vol:0:0.1600"
           lfoShape1="0.0000,0.0000,0.000;0.0000,1.0000,0.000;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.0000,1.0000,0.000;0.3774,0.0000,0.000;1.0000,0.0000,0.000"
           lfoShape3="0.0000,0.0000,0.000;0.1581,0.9767,0.000;0.3742,0.0000,0.000;1.0000,0.0000,0.000"
-          filtOrder="2">
+          filtOrder="2" filterVer="1">
   <PARAM id="ampA" value="0.0"/>
   <PARAM id="ampD" value="300.0000305175781"/>
   <PARAM id="ampOn" value="1.0"/>
@@ -105,13 +105,13 @@
   <PARAM id="osc3Pan" value="0.0"/>
   <PARAM id="osc3Type" value="2.0"/>
   <PARAM id="osc3Vol" value="0.0"/>
-  <PARAM id="output" value="11.90000152587891"/>
+  <PARAM id="output" value="6.0"/>
   <PARAM id="peakGain" value="0.0"/>
   <PARAM id="peakGain2" value="0.0"/>
   <PARAM id="peakQ" value="1.0"/>
   <PARAM id="peakQ2" value="1.0"/>
   <PARAM id="pitch" value="-2.080001831054688"/>
-  <PARAM id="porta" value="0.0"/>
+  <PARAM id="porta" value="0.9360958933830261"/>
   <PARAM id="position" value="0.0"/>
   <PARAM id="reso" value="0.7070000171661377"/>
   <PARAM id="reso2" value="0.7070000171661377"/>
@@ -185,4 +185,7 @@
   <PARAM id="osc1Voices" value="1.0"/>
   <PARAM id="osc1Detune" value="0.25"/>
   <PARAM id="osc1Blend" value="0.75"/>
+  <PARAM id="grainSync" value="0.0"/>
+  <PARAM id="filterKey" value="1.0"/>
+  <PARAM id="filterKey2" value="1.0"/>
 </GRANULUM>

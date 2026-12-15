@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<GRANULUM samplePath="" harmonics="1.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.5342,0.3973,0.3973,0.0685,0.0000,0.0000"
-          presetName="Bass_02" mods="cutoff:0:0.2989;osc3Vol:1:0.3456"
+<GRANULUM samplePath="" harmonics="0.5846,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.5342,0.3973,0.3973,0.0685,0.0000,0.0000"
+          presetName="Bass_02" mods="cutoff:0:0.2989;osc3Vol:1:0.3456;subVol:0:0.3400"
           lfoShape1="0.0000,0.0000,0.000;0.1097,0.9651,-0.581;0.5129,0.0000,0.000;0.7000,0.4419,0.000;1.0000,0.0000,0.000"
           lfoShape2="0.0000,0.0000,0.000;0.0000,1.0000,0.000;0.4548,0.0000,0.000;1.0000,0.0000,0.000"
-          pluginVersion="1.0.3" grainMask="65528" lfoShape3="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
-          presetFolder="Bass_Synths" randMask="127" noiseOrder="3" distOrder="2"
-          modeOrder="2" randOrder="2" filtOrder="2" oscFold="000">
+          pluginVersion="1.1.0" grainMask="65528" lfoShape3="0.0000,0.0000,0.000;0.5000,1.0000,0.000;0.5000,1.0000,0.000;1.0000,0.0000,0.000"
+          presetFolder="Bass" randMask="127" noiseOrder="3" distOrder="2"
+          modeOrder="2" randOrder="2" filtOrder="2" oscFold="000" filterVer="1">
   <PARAM id="bloom" value="0.4989689588546753"/>
   <PARAM id="chime" value="0.0"/>
   <PARAM id="chord" value="0.0"/>
@@ -67,7 +67,7 @@
   <PARAM id="osc3On" value="0.0"/>
   <PARAM id="osc3Type" value="6"/>
   <PARAM id="osc3Vol" value="0.0"/>
-  <PARAM id="output" value="14.10000228881836"/>
+  <PARAM id="output" value="8.100002288818359"/>
   <PARAM id="porta" value="6.258573532104492"/>
   <PARAM id="position" value="0.3932957053184509"/>
   <PARAM id="reso" value="2.190096855163574"/>
@@ -127,42 +127,42 @@
   <PARAM id="subH3"/>
   <PARAM id="subH4"/>
   <PARAM id="subH5"/>
-  <PARAM id="subOct" value="-1.0"/>
-  <PARAM id="subOn" value="0.0"/>
+  <PARAM id="subOct" value="-2.0"/>
+  <PARAM id="subOn" value="1.0"/>
   <PARAM id="subSemi"/>
-  <PARAM id="subVol" value="0.699999988079071"/>
+  <PARAM id="subVol" value="0.0"/>
   <PARAM id="bpWidth"/>
   <PARAM id="bpWidth2"/>
-  <PARAM id="eq1Freq"/>
-  <PARAM id="eq1Gain"/>
+  <PARAM id="eq1Freq" value="93.01848602294922"/>
+  <PARAM id="eq1Gain" value="-2.489360809326172"/>
   <PARAM id="eq1On"/>
   <PARAM id="eq1Q"/>
   <PARAM id="eq1Slope"/>
   <PARAM id="eq1Type"/>
-  <PARAM id="eq2Freq"/>
-  <PARAM id="eq2Gain"/>
+  <PARAM id="eq2Freq" value="402.4342041015625"/>
+  <PARAM id="eq2Gain" value="1.148935317993164"/>
   <PARAM id="eq2On"/>
-  <PARAM id="eq2Q"/>
+  <PARAM id="eq2Q" value="1.0"/>
   <PARAM id="eq2Slope"/>
   <PARAM id="eq2Type"/>
-  <PARAM id="eq3Freq"/>
-  <PARAM id="eq3Gain"/>
+  <PARAM id="eq3Freq" value="999.9999389648438"/>
+  <PARAM id="eq3Gain" value="0.0"/>
   <PARAM id="eq3On"/>
   <PARAM id="eq3Q"/>
   <PARAM id="eq3Slope"/>
   <PARAM id="eq3Type"/>
-  <PARAM id="eq4Freq"/>
-  <PARAM id="eq4Gain"/>
+  <PARAM id="eq4Freq" value="891.7532348632812"/>
+  <PARAM id="eq4Gain" value="1.531913757324219"/>
   <PARAM id="eq4On"/>
-  <PARAM id="eq4Q"/>
+  <PARAM id="eq4Q" value="0.7280977368354797"/>
   <PARAM id="eq4Slope"/>
   <PARAM id="eq4Type"/>
-  <PARAM id="eq5Freq"/>
-  <PARAM id="eq5Gain"/>
+  <PARAM id="eq5Freq" value="10000.0009765625"/>
+  <PARAM id="eq5Gain" value="0.0"/>
   <PARAM id="eq5On"/>
   <PARAM id="eq5Q"/>
   <PARAM id="eq5Slope"/>
-  <PARAM id="eq5Type"/>
+  <PARAM id="eq5Type" value="4.0"/>
   <PARAM id="freeze"/>
   <PARAM id="gshape"/>
   <PARAM id="osc1Air"/>
@@ -171,7 +171,7 @@
   <PARAM id="osc1Wave"/>
   <PARAM id="osc1WaveMix"/>
   <PARAM id="osc2Tune"/>
-  <PARAM id="pitch"/>
+  <PARAM id="pitch" value="0.0"/>
   <PARAM id="shimmerMode"/>
   <PARAM id="subTune"/>
   <PARAM id="eqOn" value="1.0"/>
@@ -185,4 +185,7 @@
   <PARAM id="osc1Voices" value="1.0"/>
   <PARAM id="osc1Detune" value="0.25"/>
   <PARAM id="osc1Blend" value="0.75"/>
+  <PARAM id="grainSync" value="0.0"/>
+  <PARAM id="filterKey" value="1.0"/>
+  <PARAM id="filterKey2" value="1.0"/>
 </GRANULUM>
