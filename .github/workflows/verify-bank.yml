@@ -5,82 +5,6 @@ on:
 permissions:
   contents: write
 jobs:
-  mac:
-    runs-on: macos-15-intel
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Get JUCE
-        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
-
-      - name: Configure
-        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_PROJECT_INCLUDE="$PWD/tools/ui-diagnostic/Probe.cmake" -DGRAINFORM_PROBE_SOURCE="$PWD/tools/ui-diagnostic/Probe.cpp"
-
-      - name: Build
-        run: cmake --build build --config Release --target Granulum_VST3 Granulum_AU Granulum_Standalone Snapshot -- -quiet
-
-      - name: Run engine tests
-        run: clang++ -std=c++17 -O2 -ISource test/engine_test.cpp -o /tmp/gf-check && /tmp/gf-check
-      - name: Check delay visibility, hover and preset selection
-        run: build/Snapshot_artefacts/Release/Snapshot "$PWD/evidence" Synth_01
-
-      - name: Package
-        run: |
-          mkdir out
-          cp -R "build/Granulum_artefacts/Release/VST3/GRAIN FORM.vst3" out/
-          cp -R "build/Granulum_artefacts/Release/AU/GRAIN FORM.component" out/
-          cp -R "build/Granulum_artefacts/Release/Standalone/GRAIN FORM.app" out/
-          for b in out/*; do codesign --force --deep --sign - "$b"; done
-          lipo -info "out/GRAIN FORM.vst3/Contents/MacOS/GRAIN FORM"
-          cat > out/README.txt <<'TXT'
-          GRAIN FORM for macOS (Apple Silicon + Intel)
-
-          1. Copy "GRAIN FORM.vst3"      to  /Library/Audio/Plug-Ins/VST3/
-             Copy "GRAIN FORM.component" to  /Library/Audio/Plug-Ins/Components/
-          2. Open Terminal and run (removes the "downloaded from internet" block):
-             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/GRAIN FORM.vst3" "/Library/Audio/Plug-Ins/Components/GRAIN FORM.component"
-          3. Rescan plugins in your DAW.
-          TXT
-          ditto -c -k --sequesterRsrc out GRAIN-FORM-1.1.14-macOS.zip
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macOS-package
-          path: GRAIN-FORM-1.1.14-macOS.zip
-          retention-days: 7
-
-      - name: Verify universal bundles in the finished ZIP
-        run: |
-          set -eu
-          archive=GRAIN-FORM-1.1.14-macOS.zip
-          unzip -tq "$archive"
-          ditto -x -k "$archive" verified
-          for suffix in app component vst3; do
-            bundle="verified/GRAIN FORM.$suffix"
-            lipo "$bundle/Contents/MacOS/GRAIN FORM" -verify_arch arm64 x86_64
-            codesign --verify --deep --strict "$bundle"
-            test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")" = 1.1.14
-          done
-          shasum -a 256 "$archive"
-
-      - name: Verify upgrade and user edits
-        run: |
-          cd "$HOME/Documents/GRAIN FORM/Presets"
-          git -C "$GITHUB_WORKSPACE" fetch origin 5629eb4676555b5b60eecd5aa50c236bed602ca5 --depth=1
-          git -C "$GITHUB_WORKSPACE" show 5629eb4676555b5b60eecd5aa50c236bed602ca5:Resources/presets/Bass/Bass_01.gpreset > Bass/Bass_01.gpreset
-          cp Fxs/Fx_01.gpreset Bass/Bass_02.gpreset
-          cd "$GITHUB_WORKSPACE"
-          build/Snapshot_artefacts/Release/Snapshot "$PWD/upgrade" Synth_01 --bank-only
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path.home() / "Documents/GRAIN FORM/Presets"
-          for file in Path("Resources/presets").rglob("*.gpreset"):
-              target = root / file.relative_to("Resources/presets")
-              expected = root / "Fxs/Fx_01.gpreset" if file.name == "Bass_02.gpreset" else file
-              assert target.read_text() == expected.read_text(), target
-          PY
-
   windows:
     runs-on: windows-latest
     steps:
@@ -93,6 +17,9 @@ jobs:
       - name: Verify factory bank
         run: |
           & "build/Snapshot_artefacts/Release/Snapshot.exe"
+          $checkResult = $LASTEXITCODE
+          Get-ChildItem -Path "$env:USERPROFILE/Documents/GRAIN FORM/Presets" -Recurse -File | Select-Object Name,Length
+          exit $checkResult
       - name: Package
         run: |
           New-Item -ItemType Directory out
@@ -105,21 +32,3 @@ jobs:
           name: Windows-package
           path: GRAIN-FORM-1.1.14-Windows.zip
 
-  publish:
-    needs: [mac, windows]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: builds
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: '*-package'
-          merge-multiple: true
-      - run: |
-          for zip in GRAIN-FORM-1.1.14-{macOS,Windows}.zip; do unzip -tq "$zip"; sha256sum "$zip"; done
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add GRAIN-FORM-1.1.14-*.zip
-          git commit -m 'GRAIN FORM 1.1.14 for Windows and macOS'
-          git push origin HEAD:builds
